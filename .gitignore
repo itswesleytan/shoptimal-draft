@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# Expo / React Native
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+apps/mobile/ios/
+apps/mobile/android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# env and secrets — never commit real keys
+.env
+.env.*
+!.env.example
+
+# tooling
+coverage/
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
+
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Editor files generated per machine (C/C++ Runner extension)
+.vscode/c_cpp_properties.json
+.vscode/launch.json

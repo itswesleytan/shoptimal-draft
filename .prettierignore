@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+.expo
+dist
+coverage
+supabase/.temp
+packages/core/src/db/database.types.ts
+# personal C/C++ editor config, not part of the project
+.vscode/c_cpp_properties.json
+.vscode/launch.json

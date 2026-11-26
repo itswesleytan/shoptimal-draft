@@ -1,0 +1,23 @@
+{
+  "name": "@shoptimal/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tests for supabase/migrations (schema, access rules, map versioning) on PGlite \u2014 no Docker needed",
+  "type": "module",
+  "exports": {
+    "./harness": "./src/harness.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@shoptimal/core": "*"
+  }
+}
