@@ -38,12 +38,17 @@ Then confirm in the dashboard: Authentication → Sign In / Providers → **Allo
 `plan-trip` and `match-items` read these secrets. `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically on hosted Supabase.
 
 ```bash
-npx supabase secrets set OPENAI_API_KEY=<key> OPENAI_MODEL=<model>
+npx supabase secrets set OPENAI_MODEL=gpt-5.4-mini
+read -rs K && npx supabase secrets set OPENAI_API_KEY="$K"; unset K   # paste the key; it isn't shown or kept in shell history
 npx supabase functions deploy plan-trip --use-api
 npx supabase functions deploy match-items --use-api
 ```
 
 `--use-api` bundles on Supabase's side, so Docker isn't needed. The bundle includes `packages/core`, which the functions import directly.
+
+Or add both in the dashboard: Edge Functions → Secrets. No redeploy is needed after changing a secret.
+
+**Model choice.** Any current OpenAI chat model works. The adapter sends only `max_completion_tokens` (no `temperature` or `max_tokens`, which newer models reject). `gpt-5.4-mini` was current on 2026-11-26 and placed category-only items correctly in about 1.8 s per call; check OpenAI's models page for deprecations before the study. Set `OPENAI_REASONING_EFFORT` only to change the model's default (for GPT-5.4 mini the default is `none`, which suits a one-word answer). Every answer is still checked against the store's categories, and failures show "unknown".
 
 Leave `OPENAI_API_KEY` unset to run with the keyword baseline only. Unmatched items then show "location unknown", which is safe (Goal 2). The language-model key lives only here, never in the app.
 

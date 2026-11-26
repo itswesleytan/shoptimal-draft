@@ -34,6 +34,7 @@ function askModel() {
     apiKey,
     model,
     baseUrl: env('OPENAI_BASE_URL') || undefined,
+    reasoningEffort: env('OPENAI_REASONING_EFFORT') || undefined,
     fetch: (url, init) => fetch(url, init as RequestInit),
     timeoutSignal: (ms) => AbortSignal.timeout(ms),
   });
