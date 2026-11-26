@@ -5,15 +5,17 @@ How to connect the app to a hosted Supabase project, from an empty project to a 
 ## 1. Create and link the project
 
 1. Create a project in the Supabase dashboard. Note its **project ref**, **URL** and **anon (public) key** from Project Settings → API.
-2. Link the repo and apply the schema:
+2. Link the repo and apply the schema. `scripts/setup-hosted-backend.sh <project-ref>` runs steps 1–3 for you, stopping for your login, database password and each confirmation. Run it in macOS Terminal: the login prompt doesn't accept input in some editor terminal panels. The manual commands are:
 
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>
-npx supabase db push        # applies supabase/migrations
+npx supabase db push --remote   # applies supabase/migrations to the linked project
 ```
 
-Never run `supabase/seed.sql` against a real project. It creates a demo store and demo staff accounts for local development only.
+Never run `supabase/seed.sql` against the study project. It creates a demo store ("Demo Grocer") and two demo staff accounts. On a test project it is useful for an end-to-end trip before the real maps exist; its staff accounts have no password and an undeliverable `.invalid` email, so nobody can sign in as them.
+
+**Connecting with `psql`.** The direct host `db.<project-ref>.supabase.co` is IPv6-only and fails on IPv4 networks ("could not translate host name"). Use the session pooler shown under Connect in the dashboard: host `aws-<n>-<region>.pooler.supabase.com`, port 5432, user `postgres.<project-ref>`.
 
 ## 2. Turn on anonymous sign-in
 
@@ -21,9 +23,11 @@ Shoppers never see a sign-in screen. The app signs in anonymously the first time
 
 ```bash
 npx supabase config validate
-npx supabase config diff    # check what will change on the hosted project
+npx supabase config diff    # must show only the changes you intend
 npx supabase config push    # applies supabase/config.jsonc, including auth.enable_anonymous_sign_ins = true
 ```
+
+**Always read the diff before pushing.** `config push` sends the whole file, not one setting. The CLI's generated defaults are for local development (email confirmations off, two-factor off, 6-digit codes) and would quietly weaken a hosted project. `supabase/config.jsonc` has been aligned with the hosted defaults so that, on a new project, the diff should show only `enable_anonymous_sign_ins` (and a harmless `password_requirements` entry). If it shows anything else, change the file to match the hosted value first.
 
 Then confirm in the dashboard: Authentication → Sign In / Providers → **Allow anonymous sign-ins** is on.
 
@@ -35,9 +39,11 @@ Then confirm in the dashboard: Authentication → Sign In / Providers → **Allo
 
 ```bash
 npx supabase secrets set OPENAI_API_KEY=<key> OPENAI_MODEL=<model>
-npx supabase functions deploy plan-trip
-npx supabase functions deploy match-items
+npx supabase functions deploy plan-trip --use-api
+npx supabase functions deploy match-items --use-api
 ```
+
+`--use-api` bundles on Supabase's side, so Docker isn't needed. The bundle includes `packages/core`, which the functions import directly.
 
 Leave `OPENAI_API_KEY` unset to run with the keyword baseline only. Unmatched items then show "location unknown", which is safe (Goal 2). The language-model key lives only here, never in the app.
 

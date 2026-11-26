@@ -69,7 +69,7 @@ docs/                plan, decisions, architecture, runbooks
 - [x] Server data path tested end to end on PGlite (`planning_snapshot` → handler → trip row → RLS read)
 - [x] Hand-written `database.types.ts`, with a drift test against the migrations
 - [x] `supabase/seed.sql`: demo store (7 aisles, 19 items, staff accounts) for local dev, tested on PGlite
-- [ ] Deno entry files (`supabase/functions/*/index.ts`, `_shared/`) not yet run or typechecked: needs Deno + `supabase functions serve`
+- [x] Deno entry files (`supabase/functions/*/index.ts`, `_shared/`) deployed with `--use-api` (no Docker or Deno needed) and run end to end on the hosted draft project on 2026-11-26: anonymous sign-in → `match-items` → `plan-trip` → `sync_outbox` → `finish_trip`, plus access checks between two shoppers ([backend setup runbook](runbooks/backend-setup.md))
 
 ### Step 8: mobile app (Expo, SDK 58) (session shoptimal-draft-81)
 
