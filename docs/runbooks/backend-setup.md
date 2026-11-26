@@ -77,7 +77,7 @@ On a phone running the app: pick a store, type a few items, plan the trip, tap t
 ```sql
 select u.id as shopper,
        count(distinct t.id) as trips,
-       count(distinct (e.trip_id, e.seq)) as uploaded_taps,
+       count(distinct (e.trip_id, e.seq)) filter (where e.trip_id is not null) as uploaded_taps,
        count(distinct r.id) as reports
 from auth.users u
 left join public.trips t on t.user_id = u.id
