@@ -145,9 +145,60 @@ describe('Trip upload as an anonymous shopper (F11, F16, decision 0007)', () => 
        from public.trips t where t.id = $1`,
       [trip.tripId],
     );
-    expect(own).toEqual({ status: 'in_progress', n: 0 });
+    // Nothing of the owner's reached the server, so the trip is still only planned (0008).
+    expect(own).toEqual({ status: 'planned', n: 0 });
 
     // The owner's own upload still works afterwards.
     expect(await sync(ANON, wire(trip))).toHaveLength(2);
+  });
+});
+
+describe('Planned trips stay out of the in-progress count (decision 0008, F16)', () => {
+  const status = async (tripId: string) =>
+    (
+      await db.service<{ status: string }>('select status::text from public.trips where id = $1', [
+        tripId,
+      ])
+    )[0]?.status;
+
+  it('a planned list is "planned" until its first tap is uploaded, then "in_progress"', async () => {
+    let trip = await planFor(ANON, ['bananas', 'milk']);
+    expect(await status(trip.tripId)).toBe('planned');
+
+    trip = tripReducer(trip, { type: 'GOT_IT', at });
+    await sync(ANON, wire(trip));
+    expect(await status(trip.tripId)).toBe('in_progress');
+
+    trip = tripReducer(trip, { type: 'GOT_IT', at });
+    await sync(ANON, wire(trip, 1));
+    await db.as(ANON, 'select public.finish_trip($1)', [trip.tripId]);
+    expect(await status(trip.tripId)).toBe('finished');
+  });
+
+  it('re-planning leaves the abandoned plan as "planned", not a fake trip in progress', async () => {
+    const abandoned = await planFor(ANON, ['fish', 'cabbage']);
+    let replanned = await planFor(ANON, ['fish', 'cabbage', 'milk']);
+    replanned = tripReducer(replanned, { type: 'GOT_IT', at });
+    await sync(ANON, wire(replanned));
+
+    expect(await status(abandoned.tripId)).toBe('planned');
+    expect(await status(replanned.tripId)).toBe('in_progress');
+  });
+
+  it('ending early straight away still finishes the trip', async () => {
+    let trip = await planFor(ANON, ['bread']);
+    trip = tripReducer(trip, { type: 'END_EARLY', at });
+    await sync(ANON, wire(trip));
+    expect(await status(trip.tripId)).toBe('finished');
+  });
+
+  it('a report on its own does not start the trip; only a trip event does', async () => {
+    const trip = await planFor(ANON, ['bread']);
+    const reportOnly = wire(
+      tripReducer(trip, { type: 'CANT_FIND', choice: 'help_card', at }),
+    ).filter((e) => (e.payload as { kind: string }).kind === 'report');
+    expect(reportOnly).toHaveLength(1);
+    await sync(ANON, reportOnly);
+    expect(await status(trip.tripId)).toBe('planned');
   });
 });

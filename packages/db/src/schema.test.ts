@@ -148,7 +148,7 @@ describe('shopper isolation (F12)', () => {
       'select status from public.trips where id=$1',
       [bobTrip],
     );
-    expect(t?.status).toBe('in_progress');
+    expect(t?.status).toBe('planned'); // unchanged: Bob's trip was never started (0008)
   });
 
   it('shoppers cannot read the match cache, held-out set or staff roles of others', async () => {
